@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAiStoryBible(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.scriptText is string && data.scriptText.size() >= 1 && data.scriptText.size() <= 5000 &&
+             data.animeStyle is string && data.animeStyle.size() >= 1 && data.animeStyle.size() <= 500 &&
+             data.heroDescription is string && data.heroDescription.size() <= 1000 &&
+             data.villainDescription is string && data.villainDescription.size() <= 1000 &&
+             data.settingDescription is string && data.settingDescription.size() <= 1000 &&
+             data.fps is int && data.fps >= 1 && data.fps <= 60 &&
+             data.targetTotalFrames is int && data.targetTotalFrames >= 1 && data.targetTotalFrames <= 1000 &&
+             data.keyframeCount is int && data.keyframeCount >= 1 && data.keyframeCount <= 24 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/aiStoryBibles/{bibleId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(bibleId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       isValidId(bibleId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'scriptText', 'animeStyle',
+                         'heroDescription', 'villainDescription', 'settingDescription',
+                         'fps', 'targetTotalFrames', 'keyframeCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'scriptText', 'animeStyle',
+                         'heroDescription', 'villainDescription', 'settingDescription',
+                         'fps', 'targetTotalFrames', 'keyframeCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAiStoryBible(incoming());
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       isValidId(bibleId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidAiStoryBible(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'scriptText', 'animeStyle',
+                         'heroDescription', 'villainDescription', 'settingDescription',
+                         'fps', 'targetTotalFrames', 'keyframeCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(bibleId);
+    }
+  }
+}

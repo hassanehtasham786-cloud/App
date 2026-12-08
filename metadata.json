@@ -1,0 +1,6 @@
+{
+  "name": "FrameCraft",
+  "description": "2D frame-by-frame animation studio with pre-start FPS setup, sequential multi-image import, drag-and-drop 1000-frame timeline, multi-layer sketching, Gmail-gated AI Story Agent, and MP4/GIF social sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

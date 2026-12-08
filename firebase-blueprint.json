@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "AiStoryBible": {
+      "title": "AiStoryBible",
+      "description": "User's saved anime story script and locked character/location visual consistency bible",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Story or animation project title"
+        },
+        "scriptText": {
+          "type": "string",
+          "description": "Story script text entered by the user"
+        },
+        "animeStyle": {
+          "type": "string",
+          "description": "Consistent anime art direction prompt"
+        },
+        "heroDescription": {
+          "type": "string",
+          "description": "Locked hero appearance description for cross-frame consistency"
+        },
+        "villainDescription": {
+          "type": "string",
+          "description": "Locked villain appearance description for cross-frame consistency"
+        },
+        "settingDescription": {
+          "type": "string",
+          "description": "Locked world/location appearance description"
+        },
+        "fps": {
+          "type": "integer",
+          "description": "Target frames per second (1-60)"
+        },
+        "targetTotalFrames": {
+          "type": "integer",
+          "description": "Target assembled playback frames (1-1000)"
+        },
+        "keyframeCount": {
+          "type": "integer",
+          "description": "Number of keyframes generated per batch (1-24)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "scriptText",
+        "animeStyle",
+        "heroDescription",
+        "villainDescription",
+        "settingDescription",
+        "fps",
+        "targetTotalFrames",
+        "keyframeCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/aiStoryBibles/{bibleId}": {
+      "schema": {
+        "$ref": "#/entities/AiStoryBible"
+      },
+      "description": "User-owned AI story scripts and consistent anime character/place bibles"
+    }
+  }
+}
